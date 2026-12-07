@@ -22,6 +22,7 @@ Available addons
 addon | version | maintainers | summary
 --- | --- | --- | ---
 [ssi_employee_training_in_house](ssi_employee_training_in_house/) | 14.0.1.0.1 |  | Create the employee training record when an in-house training is done
+[ssi_employee_training_in_house_operating_unit](ssi_employee_training_in_house_operating_unit/) | 14.0.1.0.1 |  | Employee training created from an in-house training keeps its operating unit
 
 [//]: # (end addons)
 

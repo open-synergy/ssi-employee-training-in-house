@@ -4,7 +4,7 @@
 
 {
     "name": "Employee Training In-House + Operating Unit",
-    "version": "14.0.1.0.0",
+    "version": "14.0.1.0.1",
     "category": "Human Resource",
     "summary": "Employee training created from an in-house training keeps "
     "its operating unit",
