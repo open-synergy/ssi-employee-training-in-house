@@ -4,7 +4,7 @@
 
 {
     "name": "Employee Training In-House",
-    "version": "14.0.1.0.1",
+    "version": "14.0.1.0.2",
     "category": "Human Resource",
     "summary": "Create the employee training record when an in-house "
     "training is done",
