@@ -1,0 +1,132 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ssi_employee_training_in_house
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_in_house_training.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Finish in-house training\n"
+"Database ID: %s\n"
+"Problem: %s\n"
+"Solution: %s\n"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_training.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Update employee training\n"
+"Problem: The in-house training link can not be changed\n"
+"Solution: Create a new employee training instead\n"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_training_participant.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Update employee training participant\n"
+"Problem: Participants and test results come from an in-house training\n"
+"Solution: Change the in-house training instead\n"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_in_house_training.py:0
+#, python-format
+msgid ""
+"Create an employee training type with the same code or name as the activity "
+"type"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_in_house_training__display_name
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_training__display_name
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_training_participant__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model,name:ssi_employee_training_in_house.model_employee_in_house_training
+msgid "Employee In-House Training"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_in_house_training.py:0
+#: model:ir.model,name:ssi_employee_training_in_house.model_employee_training
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_in_house_training__employee_training_id
+#: model_terms:ir.ui.view,arch_db:ssi_employee_training_in_house.employee_in_house_training_view_form
+#, python-format
+msgid "Employee Training"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model,name:ssi_employee_training_in_house.model_employee_training_participant
+msgid "Employee Training Participant"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model.fields,help:ssi_employee_training_in_house.field_employee_in_house_training__employee_training_id
+msgid ""
+"Employee training record created when this activity is done. It holds the "
+"participants that reached the attendance threshold."
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_in_house_training__id
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_training__id
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_training_participant__id
+msgid "ID"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_training__in_house_training_id
+msgid "In-House Training"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model.fields,help:ssi_employee_training_in_house.field_employee_training__in_house_training_id
+msgid ""
+"In-house training activity that created this record. Participants and test "
+"results of such a record can not be changed."
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_in_house_training.py:0
+#, python-format
+msgid ""
+"Keep a single employee training type with the same code or name as the "
+"activity type"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_in_house_training____last_update
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_training____last_update
+#: model:ir.model.fields,field_description:ssi_employee_training_in_house.field_employee_training_participant____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_in_house_training.py:0
+#, python-format
+msgid "More than one employee training type matches"
+msgstr ""
+
+#. module: ssi_employee_training_in_house
+#: code:addons/ssi_employee_training_in_house/models/employee_in_house_training.py:0
+#, python-format
+msgid "No employee training type matches the activity type"
+msgstr ""
