@@ -1,0 +1,898 @@
+options:
+  auto_refresh: true
+scenarios:
+  - name: "In-House Training Link - Mapping, copy and participant lock"
+    steps:
+      - step: "Create in-house type"
+        action: "create"
+        model: "employee_in_house_training_type"
+        save_as: "itype"
+        values:
+          name: "ETIH Map In-House Type"
+          code: "ETIH-MAP"
+      - step: "Create training type ttype"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "ttype"
+        values:
+          name: "ETIH Map Training Type"
+          code: "ETIH-MAP"
+      - step: "Create employee e1"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e1"
+        values:
+          name: "ETIH Map E1"
+      - step: "Create employee e2"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e2"
+        values:
+          name: "ETIH Map E2"
+      - step: "Create employee e3"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e3"
+        values:
+          name: "ETIH Map E3"
+      - step: "Create in-house training"
+        action: "create"
+        model: "employee_in_house_training"
+        save_as: "training"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: itype.id"
+          date_start: "2026-03-02"
+          date_end: "2026-03-05"
+          material_url: "https://example.com/etih-material"
+      - step: "Add participant p1"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p1"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e1.id"
+      - step: "Add participant p2"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p2"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e2.id"
+      - step: "Add participant p3"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p3"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e3.id"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Find attendance lines of ETIH Map E1"
+        action: "search"
+        model: "employee_in_house_training_attendance"
+        domain: [["participant_id.employee_id.name", "=", "ETIH Map E1"]]
+        order: "date asc"
+        limit: 4
+        save_as: "l1"
+        expect_count: 4
+      - step: "Mark 4 days present for ETIH Map E1"
+        action: "write"
+        target: "l1"
+        as_user: "base.user_admin"
+        values:
+          is_present: true
+      - step: "Find attendance lines of ETIH Map E2"
+        action: "search"
+        model: "employee_in_house_training_attendance"
+        domain: [["participant_id.employee_id.name", "=", "ETIH Map E2"]]
+        order: "date asc"
+        limit: 3
+        save_as: "l2"
+        expect_count: 3
+      - step: "Mark 3 days present for ETIH Map E2"
+        action: "write"
+        target: "l2"
+        as_user: "base.user_admin"
+        values:
+          is_present: true
+      - step: "Find attendance lines of ETIH Map E3"
+        action: "search"
+        model: "employee_in_house_training_attendance"
+        domain: [["participant_id.employee_id.name", "=", "ETIH Map E3"]]
+        order: "date asc"
+        limit: 2
+        save_as: "l3"
+        expect_count: 2
+      - step: "Mark 2 days present for ETIH Map E3"
+        action: "write"
+        target: "l3"
+        as_user: "base.user_admin"
+        values:
+          is_present: true
+      - step: "Write the test results of participant 1"
+        action: "write"
+        target: "p1"
+        as_user: "base.user_admin"
+        values:
+          pre_test_score: 3.5
+          post_test_score: 4.0
+          pre_test_submitted: true
+          post_test_submitted: true
+          pre_test_start_time: "2026-03-02 08:00:00"
+          pre_test_end_time: "2026-03-02 08:30:00"
+          post_test_start_time: "2026-03-05 08:00:00"
+          post_test_end_time: "2026-03-05 08:45:00"
+      - step: "Assert 75 percent passes the threshold"
+        action: "assert"
+        target: "p2"
+        refresh: true
+        asserts:
+          attendance_rate:
+            type: "value"
+            expected: 75.0
+          is_attendance_passed:
+            type: "value"
+            expected: true
+      - step: "Assert 50 percent fails the threshold"
+        action: "assert"
+        target: "p3"
+        refresh: true
+        asserts:
+          attendance_rate:
+            type: "value"
+            expected: 50.0
+          is_attendance_passed:
+            type: "value"
+            expected: false
+      - step: "Finish the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "Assert the in-house training is linked"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          employee_training_id.state:
+            type: "value"
+            expected: "done"
+          employee_training_id.name:
+            type: "value"
+            operator: "not_equals"
+            expected: "/"
+          employee_training_id.type_id.id:
+            type: "value"
+            expected: "REC: ttype.id"
+          employee_training_id.organizer_id.id:
+            type: "value"
+            expected: "REC: training.company_id.partner_id.id"
+          employee_training_id.date_start:
+            type: "value"
+            expected: "REC: training.date_start"
+          employee_training_id.date_end:
+            type: "value"
+            expected: "REC: training.date_end"
+          employee_training_id.material_url:
+            type: "value"
+            expected: "https://example.com/etih-material"
+          employee_training_id.in_house_training_id.id:
+            type: "value"
+            expected: "REC: training.id"
+      - step: "Assert the number is not copied"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          employee_training_id.name:
+            type: "value"
+            operator: "not_equals"
+            expected: "REC: training.name"
+      - step: "Find the employee training"
+        action: "search"
+        model: "employee_training"
+        domain: [["in_house_training_id", "=", "REC: training.id"]]
+        limit: 1
+        save_as: "t"
+        expect_count: 1
+      - step: "Assert the participants are the passed ones"
+        action: "assert"
+        target: "t"
+        refresh: true
+        asserts:
+          participant_ids:
+            type: "o2m"
+            check: "count"
+            expected_count: 2
+          in_house_training_id.id:
+            type: "value"
+            expected: "REC: training.id"
+      - step: "Find participant 1 of the employee training"
+        action: "search"
+        model: "employee_training_participant"
+        domain: [["training_id", "=", "REC: t.id"], ["employee_id", "=", "REC: e1.id"]]
+        limit: 1
+        save_as: "tp1"
+        expect_count: 1
+      - step: "Find participant 3 of the employee training"
+        action: "search"
+        model: "employee_training_participant"
+        domain: [["training_id", "=", "REC: t.id"], ["employee_id", "=", "REC: e3.id"]]
+        limit: 1
+        save_as: "tp3"
+        expect_count: 0
+      - step: "Assert the test results are copied exactly"
+        action: "assert"
+        target: "tp1"
+        refresh: true
+        asserts:
+          pre_test_score:
+            type: "value"
+            expected: 3.5
+          post_test_score:
+            type: "value"
+            expected: 4.0
+          pre_test_submitted:
+            type: "value"
+            expected: true
+          post_test_submitted:
+            type: "value"
+            expected: true
+          pre_test_start_time:
+            type: "value"
+            expected: "REC: p1.pre_test_start_time"
+          pre_test_end_time:
+            type: "value"
+            expected: "REC: p1.pre_test_end_time"
+          post_test_start_time:
+            type: "value"
+            expected: "REC: p1.post_test_start_time"
+          post_test_end_time:
+            type: "value"
+            expected: "REC: p1.post_test_end_time"
+      - step: "Reject a change of the pre-test score"
+        action: "write"
+        target: "tp1"
+        values:
+          pre_test_score: 1.0
+        expect_error:
+          type: "UserError"
+          message_contains: "in-house"
+      - step: "Reject a change of the employee"
+        action: "write"
+        target: "tp1"
+        values:
+          employee_id: "REC: e3.id"
+        expect_error:
+          type: "UserError"
+          message_contains: "in-house"
+      - step: "Reject a new participant"
+        action: "create"
+        model: "employee_training_participant"
+        values:
+          training_id: "REC: t.id"
+          employee_id: "REC: e3.id"
+        expect_error:
+          type: "UserError"
+          message_contains: "in-house"
+      - step: "Reject the removal of a participant"
+        action: "unlink"
+        target: "tp1"
+        expect_error:
+          type: "UserError"
+          message_contains: "in-house"
+      - step: "Reject a change of the in-house link"
+        action: "write"
+        target: "t"
+        values:
+          in_house_training_id: false
+        expect_error:
+          type: "UserError"
+          message_contains: "in-house"
+      - step: "Allow the certificate file name to change"
+        action: "write"
+        target: "tp1"
+        values:
+          certificate_name: "etih-certificate.pdf"
+      - step: "Assert the certificate file name is saved"
+        action: "assert"
+        target: "tp1"
+        refresh: true
+        asserts:
+          certificate_name:
+            type: "value"
+            expected: "etih-certificate.pdf"
+  - name: "In-House Training Link - Type mapped by name"
+    steps:
+      - step: "Create in-house type"
+        action: "create"
+        model: "employee_in_house_training_type"
+        save_as: "itype"
+        values:
+          name: "ETIH Name Match"
+          code: "ETIH-NM-IH"
+      - step: "Create training type ttype"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "ttype"
+        values:
+          name: "etih name match"
+          code: "ETIH-NM-T"
+      - step: "Create employee e1"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e1"
+        values:
+          name: "ETIH Name E1"
+      - step: "Create in-house training"
+        action: "create"
+        model: "employee_in_house_training"
+        save_as: "training"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: itype.id"
+          date_start: "2026-04-01"
+          date_end: "2026-04-02"
+      - step: "Add participant p1"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p1"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e1.id"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Finish the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "Assert the type is mapped by name"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          employee_training_id.type_id.id:
+            type: "value"
+            expected: "REC: ttype.id"
+  - name: "In-House Training Link - No matching type"
+    steps:
+      - step: "Create in-house type"
+        action: "create"
+        model: "employee_in_house_training_type"
+        save_as: "itype"
+        values:
+          name: "ETIH Unmapped Type"
+          code: "ETIH-NONE"
+      - step: "Create employee e1"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e1"
+        values:
+          name: "ETIH None E1"
+      - step: "Create in-house training"
+        action: "create"
+        model: "employee_in_house_training"
+        save_as: "training"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: itype.id"
+          date_start: "2026-05-04"
+          date_end: "2026-05-05"
+      - step: "Add participant p1"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p1"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e1.id"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Reject finishing without a matching type"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "No employee training type matches"
+      - step: "Assert the activity stays open"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+          employee_training_id:
+            type: "value"
+            operator: "is_falsy"
+      - step: "Assert no employee training was created"
+        action: "search"
+        model: "employee_training"
+        domain: [["in_house_training_id", "=", "REC: training.id"]]
+        limit: 1
+        save_as: "none"
+        expect_count: 0
+  - name: "In-House Training Link - Ambiguous name"
+    steps:
+      - step: "Create in-house type"
+        action: "create"
+        model: "employee_in_house_training_type"
+        save_as: "itype"
+        values:
+          name: "ETIH Dup Type"
+          code: "ETIH-DUP-IH"
+      - step: "Create training type ta"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "ta"
+        values:
+          name: "ETIH Dup Type"
+          code: "ETIH-DUP-A"
+      - step: "Create training type tb"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "tb"
+        values:
+          name: "ETIH Dup Type"
+          code: "ETIH-DUP-B"
+      - step: "Create employee e1"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e1"
+        values:
+          name: "ETIH Dup E1"
+      - step: "Create in-house training"
+        action: "create"
+        model: "employee_in_house_training"
+        save_as: "training"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: itype.id"
+          date_start: "2026-06-01"
+          date_end: "2026-06-02"
+      - step: "Add participant p1"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p1"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e1.id"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Reject finishing with an ambiguous name"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "More than one employee training type"
+      - step: "Assert the activity stays open"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+  - name: "In-House Training Link - Code wins over name"
+    steps:
+      - step: "Create in-house type"
+        action: "create"
+        model: "employee_in_house_training_type"
+        save_as: "itype"
+        values:
+          name: "ETIH Win Type"
+          code: "ETIH-WIN"
+      - step: "Create training type tname"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "tname"
+        values:
+          name: "ETIH Win Type"
+          code: "ETIH-WIN-X"
+      - step: "Create training type tcode"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "tcode"
+        values:
+          name: "ETIH Win Code Type"
+          code: "ETIH-WIN"
+      - step: "Create employee e1"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e1"
+        values:
+          name: "ETIH Win E1"
+      - step: "Create in-house training"
+        action: "create"
+        model: "employee_in_house_training"
+        save_as: "training"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: itype.id"
+          date_start: "2026-07-01"
+          date_end: "2026-07-02"
+      - step: "Add participant p1"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p1"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e1.id"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Finish the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "Assert the code wins over the name"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          employee_training_id.type_id.id:
+            type: "value"
+            expected: "REC: tcode.id"
+  - name: "In-House Training Link - Nobody reaches the threshold"
+    steps:
+      - step: "Create in-house type"
+        action: "create"
+        model: "employee_in_house_training_type"
+        save_as: "itype"
+        values:
+          name: "ETIH Zero Type"
+          code: "ETIH-ZERO"
+      - step: "Create training type ttype"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "ttype"
+        values:
+          name: "ETIH Zero Training Type"
+          code: "ETIH-ZERO"
+      - step: "Create employee e1"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e1"
+        values:
+          name: "ETIH Zero E1"
+      - step: "Create in-house training"
+        action: "create"
+        model: "employee_in_house_training"
+        save_as: "training"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: itype.id"
+          date_start: "2026-08-03"
+          date_end: "2026-08-06"
+      - step: "Add participant p1"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p1"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e1.id"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Find attendance lines of ETIH Zero E1"
+        action: "search"
+        model: "employee_in_house_training_attendance"
+        domain: [["participant_id.employee_id.name", "=", "ETIH Zero E1"]]
+        order: "date asc"
+        limit: 1
+        save_as: "l1"
+        expect_count: 1
+      - step: "Mark 1 days present for ETIH Zero E1"
+        action: "write"
+        target: "l1"
+        as_user: "base.user_admin"
+        values:
+          is_present: true
+      - step: "Finish the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "Find the employee training"
+        action: "search"
+        model: "employee_training"
+        domain: [["in_house_training_id", "=", "REC: training.id"]]
+        limit: 1
+        save_as: "t"
+        expect_count: 1
+      - step: "Assert an empty employee training is created"
+        action: "assert"
+        target: "t"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+          participant_ids:
+            type: "o2m"
+            check: "count"
+            expected_count: 0
+  - name: "In-House Training Link - Cancel cascade and finish again"
+    steps:
+      - step: "Create in-house type"
+        action: "create"
+        model: "employee_in_house_training_type"
+        save_as: "itype"
+        values:
+          name: "ETIH Cascade Type"
+          code: "ETIH-CAS"
+      - step: "Create training type ttype"
+        action: "create"
+        model: "employee_training_type"
+        save_as: "ttype"
+        values:
+          name: "ETIH Cascade Training Type"
+          code: "ETIH-CAS"
+      - step: "Create employee e1"
+        action: "create"
+        model: "hr.employee"
+        save_as: "e1"
+        values:
+          name: "ETIH Cascade E1"
+      - step: "Create cancel reason"
+        action: "create"
+        model: "base.cancel_reason"
+        save_as: "creason"
+        values:
+          name: "ETIH creason"
+          code: "ETIH-CREASON"
+          global_use: true
+      - step: "Create in-house training"
+        action: "create"
+        model: "employee_in_house_training"
+        save_as: "training"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: itype.id"
+          date_start: "2026-09-01"
+          date_end: "2026-09-02"
+      - step: "Add participant p1"
+        action: "create"
+        model: "employee_in_house_training_participant"
+        save_as: "p1"
+        as_user: "base.user_admin"
+        values:
+          training_id: "REC: training.id"
+          employee_id: "REC: e1.id"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Finish the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "Find the first employee training"
+        action: "search"
+        model: "employee_training"
+        domain: [["in_house_training_id", "=", "REC: training.id"]]
+        limit: 1
+        save_as: "old"
+        expect_count: 1
+      - step: "Wizard base.select_cancel_reason"
+        action: "wizard"
+        model: "base.select_cancel_reason"
+        target: "training"
+        as_user: "base.user_admin"
+        values:
+          cancel_reason_id: "REC: creason.id"
+        method: "action_confirm"
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+      - step: "Assert the employee training is cancelled"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          employee_training_id.state:
+            type: "value"
+            expected: "cancel"
+          employee_training_id.cancel_reason_id.id:
+            type: "value"
+            expected: "REC: creason.id"
+      - step: "Restart the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_restart"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
+      - step: "Confirm the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+      - step: "Approve the in-house training"
+        action: "call"
+        target: "training"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+      - step: "Finish the in-house training again"
+        action: "call"
+        target: "training"
+        method: "action_done"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+      - step: "Assert a new employee training replaces the old one"
+        action: "assert"
+        target: "training"
+        refresh: true
+        asserts:
+          employee_training_id.state:
+            type: "value"
+            expected: "done"
+          employee_training_id.id:
+            type: "value"
+            operator: "not_equals"
+            expected: "REC: old.id"
+      - step: "Assert the old employee training stays cancelled"
+        action: "assert"
+        target: "old"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"

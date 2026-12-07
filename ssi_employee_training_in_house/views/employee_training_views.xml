@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="employee_training_view_form" model="ir.ui.view">
+        <field name="name">employee_training - form (in-house link)</field>
+        <field name="model">employee_training</field>
+        <field
+            name="inherit_id"
+            ref="ssi_employee_training.employee_training_view_form"
+        />
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='organizer_id']" position="after">
+                    <field
+                        name="in_house_training_id"
+                        attrs="{'invisible':[('in_house_training_id','=',False)]}"
+                    />
+                </xpath>
+                <xpath expr="//field[@name='participant_ids']" position="attributes">
+                    <attribute
+                        name="attrs"
+                    >{'readonly': ['|', ('in_house_training_id', '!=', False), ('state', 'not in', ['draft', 'open'])]}</attribute>
+                </xpath>
+            </data>
+        </field>
+    </record>
+</odoo>
